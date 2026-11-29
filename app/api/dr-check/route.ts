@@ -172,11 +172,12 @@ export async function POST(req: NextRequest) {
 
     const cleaned = Array.from(new Set(domains.slice(0, limits.perCheck).map(cleanDomain).filter(Boolean))) as string[]
 
-    // ===== DR4 comparison — Pro only =====
-    // Each domain costs two upstream calls in this mode, so halve the batch size
-    // to keep outbound concurrency (and Ahrefs rate limiting) where it was.
-    // DR4 in any form is Pro (or admin) only, and needs the official API.
-    const mayUseDr4 = (tier === 'pro' || tier === 'admin') && DR4_AVAILABLE
+    // ===== Which Ahrefs model(s) to use =====
+    // DR4 on a SINGLE domain is free for everyone, including guests — single
+    // checks are the free product. In bulk it stays Pro, because that is where
+    // the volume (and the cost) actually is.
+    const isSingle = cleaned.length === 1
+    const mayUseDr4 = DR4_AVAILABLE && (isSingle || tier === 'pro' || tier === 'admin')
     const mode: CheckMode = requestedMode !== 'dr3' && !mayUseDr4 ? 'dr3' : requestedMode
     const withDr4 = mode === 'both'
 
@@ -237,7 +238,7 @@ export async function POST(req: NextRequest) {
       dr4: withDr4,
       // Tells the client why DR4 was downgraded, if it asked for it.
       dr4Unavailable: requestedMode !== 'dr3' && mode === 'dr3'
-        ? (!mayUseDr4 && DR4_AVAILABLE ? 'Pro plan required' : 'DR4 is not available right now')
+        ? (!mayUseDr4 && DR4_AVAILABLE ? 'Pro plan required for DR4 in bulk' : 'DR4 is not available right now')
         : undefined,
     })
   } catch (error) {
