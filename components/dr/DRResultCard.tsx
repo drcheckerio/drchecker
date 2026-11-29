@@ -3,7 +3,7 @@ import { useRef, useState, useEffect } from 'react'
 import { Download, Globe, TrendingUp, ChevronRight, BarChart3, ArrowRight } from 'lucide-react'
 import DRSpeedometer from './DRSpeedometer'
 import { DRResult } from '@/types'
-import { getDRColor } from '@/lib/utils'
+import { getDRColor, getDRRating } from '@/lib/utils'
 import Link from 'next/link'
 
 interface DRResultCardProps {
@@ -17,6 +17,7 @@ export default function DRResultCard({ result, domain }: DRResultCardProps) {
   const [startAnim, setStartAnim] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const color = getDRColor(result.dr)
+  const rating = result.rating || getDRRating(result.dr)
 
   // Ahrefs ships two Domain Rating models. DR4 is only present when a Pro
   // user ran a comparison; DR3 stays the headline score either way.
@@ -140,9 +141,55 @@ export default function DRResultCard({ result, domain }: DRResultCardProps) {
               </div>
             </div>
 
-            <div className="flex justify-center my-1">
+            <div className={`${hasDr4 ? 'hidden lg:flex' : 'flex'} justify-center my-1`}>
               <DRSpeedometer score={result.dr} size={250} animated={true} start={startAnim} />
             </div>
+
+            {/* Mobile comparison: horizontal bars instead of two gauges, so the
+                whole result fits on one phone screen and can be screenshotted. */}
+            {hasDr4 && (
+              <div className="lg:hidden mt-1">
+                {[
+                  { label: 'DR3', sub: 'Classic', val: result.dr, c: color },
+                  { label: 'DR4', sub: 'New model', val: result.dr4 as number, c: dr4Color },
+                ].map((row, idx) => (
+                  <div key={row.label} className={idx ? 'mt-3' : ''}>
+                    <div className="flex items-baseline justify-between mb-1.5">
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-sm font-black" style={{ color: row.c }}>{row.label}</span>
+                        <span className="text-[10px] text-muted font-semibold uppercase tracking-wider">{row.sub}</span>
+                        {idx === 1 && (
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold"
+                            style={{ background: 'rgba(255,138,30,0.15)', color: '#FFA94D', border: '1px solid rgba(255,138,30,0.3)' }}>NEW</span>
+                        )}
+                      </div>
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-2xl font-black tabular-nums" style={{ color: row.c }}>{row.val}</span>
+                        {idx === 1 && dr4Delta !== 0 && (
+                          <span className="text-xs font-bold tabular-nums"
+                            style={{ color: dr4Delta > 0 ? '#22C55E' : '#EF4444' }}>
+                            {dr4Delta > 0 ? '+' : ''}{dr4Delta}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.07)' }}>
+                      <div className="h-full rounded-full transition-all duration-1000 ease-out"
+                        style={{ width: startAnim ? `${Math.max(2, row.val)}%` : '0%', background: row.c }} />
+                    </div>
+                  </div>
+                ))}
+                <div className="flex items-center justify-between mt-3">
+                  <span className="text-[10px] text-muted font-semibold">0</span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
+                    style={{ background: `${color}20`, color, border: `1px solid ${color}45` }}>
+                    <span className="w-1.5 h-1.5 rounded-full" style={{ background: color }}></span>
+                    {rating}
+                  </span>
+                  <span className="text-[10px] text-muted font-semibold">100</span>
+                </div>
+              </div>
+            )}
 
             {/* Desktop-only: credit below the speedometer */}
             <div className="hidden lg:flex items-center justify-center mt-4 py-2.5 rounded-xl" style={{ background: 'rgba(255,138,30,0.07)', border: '1px solid rgba(255,138,30,0.2)' }}>
@@ -153,8 +200,6 @@ export default function DRResultCard({ result, domain }: DRResultCardProps) {
                 <span className="text-xs text-muted">— Free Bulk Ahrefs DR Checker</span>
               </div>
             </div>
-
-            {hasDr4 && <div className="lg:hidden mt-3">{dr4Card}</div>}
 
             {/* Mobile-only: credit ABOVE result — stays in every screenshot */}
             <div className="lg:hidden flex items-center justify-center mt-3 py-2.5 rounded-xl" style={{ background: 'rgba(255,138,30,0.07)', border: '1px solid rgba(255,138,30,0.2)' }}>
@@ -175,7 +220,9 @@ export default function DRResultCard({ result, domain }: DRResultCardProps) {
                 <span className="font-bold text-sm text-white">{domain}</span>
               </div>
               <p className="text-xs text-muted leading-relaxed">
-                {domain} has a <span className="font-extrabold" style={{ color }}>DR of {result.dr}</span>. {drMessage}
+                {hasDr4
+                  ? <>{domain} scores <span className="font-extrabold" style={{ color }}>{result.dr} on DR3</span> and <span className="font-extrabold" style={{ color: dr4Color }}>{result.dr4} on DR4</span>. {drMessage}</>
+                  : <>{domain} has a <span className="font-extrabold" style={{ color }}>DR of {result.dr}</span>. {drMessage}</>}
               </p>
             </div>
           </div>
@@ -243,7 +290,9 @@ export default function DRResultCard({ result, domain }: DRResultCardProps) {
                 <span className="font-bold text-sm text-white">{domain}</span>
               </div>
               <p className="text-xs text-muted leading-relaxed">
-                {domain} has a <span className="font-extrabold" style={{ color }}>DR of {result.dr}</span>. {drMessage}
+                {hasDr4
+                  ? <>{domain} scores <span className="font-extrabold" style={{ color }}>{result.dr} on DR3</span> and <span className="font-extrabold" style={{ color: dr4Color }}>{result.dr4} on DR4</span>. {drMessage}</>
+                  : <>{domain} has a <span className="font-extrabold" style={{ color }}>DR of {result.dr}</span>. {drMessage}</>}
               </p>
             </div>
           </div>
