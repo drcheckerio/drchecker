@@ -3,26 +3,30 @@ import { useRef, useState, useEffect } from 'react'
 import { Download, Globe, TrendingUp, ChevronRight, BarChart3, ArrowRight } from 'lucide-react'
 import DRSpeedometer from './DRSpeedometer'
 import { DRResult } from '@/types'
-import { getDRColor, getDRRating } from '@/lib/utils'
+import { getDRColor, getDRRating, getDR4Color, getDR4Rating, colorFor, ratingFor } from '@/lib/utils'
 import Link from 'next/link'
 
 interface DRResultCardProps {
   result: DRResult
   domain: string
+  /** Which model produced result.dr — in 'dr4' mode it is a DR4 score. */
+  mode?: 'dr3' | 'dr4' | 'both'
 }
 
-export default function DRResultCard({ result, domain }: DRResultCardProps) {
+export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultCardProps) {
   const exportRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const [startAnim, setStartAnim] = useState(false)
   const [downloading, setDownloading] = useState(false)
-  const color = getDRColor(result.dr)
-  const rating = result.rating || getDRRating(result.dr)
+  const headScale: 'dr3' | 'dr4' = mode === 'dr4' ? 'dr4' : 'dr3'
+  const color = colorFor(result.dr, headScale)
+  const rating = ratingFor(result.dr, headScale)
 
   // Ahrefs ships two Domain Rating models. DR4 is only present when a Pro
   // user ran a comparison; DR3 stays the headline score either way.
   const hasDr4 = result.dr4 !== undefined
-  const dr4Color = hasDr4 ? getDRColor(result.dr4 as number) : color
+  const dr4Color = hasDr4 ? getDR4Color(result.dr4 as number) : color
+  const dr4Rating = hasDr4 ? getDR4Rating(result.dr4 as number) : ''
   const dr4Delta = hasDr4 ? (result.dr4 as number) - result.dr : 0
 
   // Compact DR4 panel — sits where the two stat tiles normally go on desktop,
@@ -38,9 +42,11 @@ export default function DRResultCard({ result, domain }: DRResultCardProps) {
           style={{ background: 'rgba(255,138,30,0.16)', border: '1px solid rgba(255,138,30,0.4)', color: '#FFA94D' }}>NEW</span>
       </div>
       <div className="flex justify-center">
-        <DRSpeedometer score={result.dr4 as number} size={165} animated={true} start={startAnim} />
+        <DRSpeedometer score={result.dr4 as number} size={165} animated={true} start={startAnim} scale="dr4" />
       </div>
       <div className="flex items-center justify-center gap-2 mt-1">
+        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold"
+          style={{ background: `${dr4Color}1f`, color: dr4Color, border: `1px solid ${dr4Color}40` }}>{dr4Rating}</span>
         <span className="text-[11px] text-muted font-semibold">vs DR3 {result.dr}</span>
         <span className="px-2 py-0.5 rounded-lg text-xs font-black tabular-nums"
           style={{
@@ -142,7 +148,7 @@ export default function DRResultCard({ result, domain }: DRResultCardProps) {
             </div>
 
             <div className={`${hasDr4 ? 'hidden lg:flex' : 'flex'} justify-center my-1`}>
-              <DRSpeedometer score={result.dr} size={250} animated={true} start={startAnim} />
+              <DRSpeedometer score={result.dr} size={250} animated={true} start={startAnim} scale={headScale} />
             </div>
 
             {/* Mobile comparison: horizontal bars instead of two gauges, so the
@@ -150,8 +156,8 @@ export default function DRResultCard({ result, domain }: DRResultCardProps) {
             {hasDr4 && (
               <div className="lg:hidden mt-1">
                 {[
-                  { label: 'DR3', sub: 'Classic', val: result.dr, c: color },
-                  { label: 'DR4', sub: 'New model', val: result.dr4 as number, c: dr4Color },
+                  { label: 'DR3', sub: 'Classic', val: result.dr, c: color, band: rating },
+                  { label: 'DR4', sub: 'New model', val: result.dr4 as number, c: dr4Color, band: dr4Rating },
                 ].map((row, idx) => (
                   <div key={row.label} className={idx ? 'mt-3' : ''}>
                     <div className="flex items-baseline justify-between mb-1.5">
@@ -177,15 +183,18 @@ export default function DRResultCard({ result, domain }: DRResultCardProps) {
                       <div className="h-full rounded-full transition-all duration-1000 ease-out"
                         style={{ width: startAnim ? `${Math.max(2, row.val)}%` : '0%', background: row.c }} />
                     </div>
+                    <div className="mt-1.5">
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold"
+                        style={{ background: `${row.c}1f`, color: row.c, border: `1px solid ${row.c}40` }}>
+                        <span className="w-1.5 h-1.5 rounded-full" style={{ background: row.c }}></span>
+                        {row.band}
+                      </span>
+                    </div>
                   </div>
                 ))}
                 <div className="flex items-center justify-between mt-3">
                   <span className="text-[10px] text-muted font-semibold">0</span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
-                    style={{ background: `${color}20`, color, border: `1px solid ${color}45` }}>
-                    <span className="w-1.5 h-1.5 rounded-full" style={{ background: color }}></span>
-                    {rating}
-                  </span>
+                  <span className="text-[10px] text-muted font-semibold">DR scale</span>
                   <span className="text-[10px] text-muted font-semibold">100</span>
                 </div>
               </div>
@@ -221,7 +230,7 @@ export default function DRResultCard({ result, domain }: DRResultCardProps) {
               </div>
               <p className="text-xs text-muted leading-relaxed">
                 {hasDr4
-                  ? <>{domain} scores <span className="font-extrabold" style={{ color }}>{result.dr} on DR3</span> and <span className="font-extrabold" style={{ color: dr4Color }}>{result.dr4} on DR4</span>. {drMessage}</>
+                  ? <>{domain} scores <span className="font-extrabold" style={{ color }}>{result.dr} on DR3</span> and <span className="font-extrabold" style={{ color: dr4Color }}>{result.dr4} on DR4 ({dr4Rating})</span>. {drMessage}</>
                   : <>{domain} has a <span className="font-extrabold" style={{ color }}>DR of {result.dr}</span>. {drMessage}</>}
               </p>
             </div>
@@ -291,7 +300,7 @@ export default function DRResultCard({ result, domain }: DRResultCardProps) {
               </div>
               <p className="text-xs text-muted leading-relaxed">
                 {hasDr4
-                  ? <>{domain} scores <span className="font-extrabold" style={{ color }}>{result.dr} on DR3</span> and <span className="font-extrabold" style={{ color: dr4Color }}>{result.dr4} on DR4</span>. {drMessage}</>
+                  ? <>{domain} scores <span className="font-extrabold" style={{ color }}>{result.dr} on DR3</span> and <span className="font-extrabold" style={{ color: dr4Color }}>{result.dr4} on DR4 ({dr4Rating})</span>. {drMessage}</>
                   : <>{domain} has a <span className="font-extrabold" style={{ color }}>DR of {result.dr}</span>. {drMessage}</>}
               </p>
             </div>
@@ -332,7 +341,7 @@ export default function DRResultCard({ result, domain }: DRResultCardProps) {
                 </div>
               </div>
               <div style={{ display: 'flex', justifyContent: 'center', marginTop: 4 }}>
-                <DRSpeedometer score={result.dr} size={250} animated={false} />
+                <DRSpeedometer score={result.dr} size={250} animated={false} scale={headScale} />
               </div>
             </div>
 
@@ -407,7 +416,7 @@ export default function DRResultCard({ result, domain }: DRResultCardProps) {
                     <div style={{ background: '#2A1A08', border: '1px solid #6B4411', color: '#FFA94D', fontSize: 10, fontWeight: 800, borderRadius: 999, padding: '4px 10px' }}>NEW</div>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center', marginTop: 4 }}>
-                    <DRSpeedometer score={result.dr4 as number} size={225} animated={false} />
+                    <DRSpeedometer score={result.dr4 as number} size={225} animated={false} scale="dr4" />
                   </div>
                 </div>
               </div>
@@ -418,6 +427,7 @@ export default function DRResultCard({ result, domain }: DRResultCardProps) {
                 <span style={{ fontSize: 14, color: '#5A657E' }}>&rarr;</span>
                 <span style={{ fontSize: 12, color: '#8B96AD', fontWeight: 600 }}>DR4</span>
                 <span style={{ fontSize: 22, fontWeight: 900, color: dr4Color }}>{result.dr4}</span>
+                <span style={{ fontSize: 12, fontWeight: 800, color: dr4Color, border: `1px solid ${dr4Color}55`, background: `${dr4Color}1f`, borderRadius: 999, padding: '3px 9px' }}>{dr4Rating}</span>
                 <span style={{
                   fontSize: 13, fontWeight: 900, borderRadius: 10, padding: '4px 10px',
                   background: dr4Delta > 0 ? '#0E2418' : dr4Delta < 0 ? '#2A1115' : '#141B2E',
@@ -436,7 +446,7 @@ export default function DRResultCard({ result, domain }: DRResultCardProps) {
                 <div style={{ fontSize: 14, fontWeight: 800, color: '#fff', marginBottom: 6 }}>🌐 {domain}</div>
                 <div style={{ fontSize: 11.5, color: '#8B96AD', lineHeight: 1.6 }}>
                   {domain} has a <span style={{ color, fontWeight: 800 }}>DR of {result.dr}</span> on the classic model
-                  and <span style={{ color: dr4Color, fontWeight: 800 }}>DR {result.dr4}</span> on DR4. {drMessage}
+                  and <span style={{ color: dr4Color, fontWeight: 800 }}>DR {result.dr4} ({dr4Rating})</span> on DR4. {drMessage}
                 </div>
               </div>
             </>

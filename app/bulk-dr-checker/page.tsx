@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { DRResult } from '@/types'
-import { cleanDomain, getDRColor, getDRRating } from '@/lib/utils'
+import { cleanDomain, getDRColor, getDRRating, getDR4Color, getDR4Rating, colorFor, ratingFor } from '@/lib/utils'
 import { ArrowUpDown, Download, Copy, Check, ChevronUp, ChevronDown, Layers, Globe, AlertCircle, Crown } from 'lucide-react'
 import Reveal from '@/components/layout/Reveal'
 import { FaqJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd'
@@ -407,9 +407,10 @@ export default function BulkCheckerPage() {
                 </thead>
                 <tbody>
                   {sortedResults.map((r, i) => {
-                    const color = getDRColor(r.dr)
-                    const rating = getDRRating(r.dr)
-                    const dr4Color = r.dr4 !== undefined ? getDRColor(r.dr4) : color
+                    const rowScale: 'dr3' | 'dr4' = shownMode === 'dr4' ? 'dr4' : 'dr3'
+                    const color = colorFor(r.dr, rowScale)
+                    const rating = ratingFor(r.dr, rowScale)
+                    const dr4Color = r.dr4 !== undefined ? getDR4Color(r.dr4) : color
                     const delta = r.dr4 !== undefined ? r.dr4 - r.dr : 0
                     return (
                       <tr key={i}>
@@ -438,11 +439,18 @@ export default function BulkCheckerPage() {
                                 style={{ background: `${dr4Color}20`, color: dr4Color }}>
                                 {r.dr4 ?? '—'}
                               </div>
-                              {r.dr4 !== undefined && delta !== 0 && (
-                                <span className="text-[11px] font-bold tabular-nums"
-                                  style={{ color: delta > 0 ? '#22C55E' : '#EF4444' }}>
-                                  {delta > 0 ? '+' : ''}{delta}
-                                </span>
+                              {r.dr4 !== undefined && (
+                                <div className="min-w-0">
+                                  <div className="text-[10px] font-bold leading-tight truncate" style={{ color: dr4Color }}>
+                                    {getDR4Rating(r.dr4)}
+                                  </div>
+                                  {delta !== 0 && (
+                                    <div className="text-[11px] font-bold tabular-nums leading-tight"
+                                      style={{ color: delta > 0 ? '#22C55E' : '#EF4444' }}>
+                                      {delta > 0 ? '+' : ''}{delta}
+                                    </div>
+                                  )}
+                                </div>
                               )}
                             </div>
                           </td>

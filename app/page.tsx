@@ -281,7 +281,7 @@ export default function HomePage() {
                   </span>
                 </div>
               )}
-              <DRResultCard result={result} domain={cleanDomain(domain)} />
+              <DRResultCard result={result} domain={cleanDomain(domain)} mode={shownMode} />
             </div>
           )}
         </div>

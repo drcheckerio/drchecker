@@ -14,6 +14,47 @@ export function getDRColor(score: number): string {
   return '#ef4444'
 }
 
+// ===== Ahrefs DR4 scale =====
+// DR4 is a rebuilt model, not a re-tuning of DR3 — Ahrefs restated ratings for
+// a very large share of the web, so scores move and the old four-band scale is
+// too coarse to describe them. DR4 therefore gets its own ten bands.
+export interface DR4Band {
+  min: number
+  max: number
+  label: string
+  color: string
+  blurb: string
+}
+
+export const DR4_BANDS: DR4Band[] = [
+  { min: 0,  max: 9,   label: 'Poor',        color: '#EF4444', blurb: 'Almost no link authority yet.' },
+  { min: 10, max: 19,  label: 'Fair',        color: '#F97316', blurb: 'Early signs of a backlink profile.' },
+  { min: 20, max: 29,  label: 'Good',        color: '#F59E0B', blurb: 'A real profile is forming.' },
+  { min: 30, max: 39,  label: 'Solid',       color: '#EAB308', blurb: 'Competitive in low-difficulty niches.' },
+  { min: 40, max: 49,  label: 'Strong',      color: '#A3E635', blurb: 'Holds its own against most mid-tier sites.' },
+  { min: 50, max: 59,  label: 'Very Strong', color: '#4ADE80', blurb: 'Established authority with quality links.' },
+  { min: 60, max: 69,  label: 'Impressive',  color: '#22C55E', blurb: 'Well above the typical site in any niche.' },
+  { min: 70, max: 79,  label: 'Excellent',   color: '#10B981', blurb: 'A genuinely authoritative domain.' },
+  { min: 80, max: 89,  label: 'Outstanding', color: '#14B8A6', blurb: 'Among the strongest sites on the web.' },
+  { min: 90, max: 100, label: 'Elite',       color: '#8B5CF6', blurb: 'Top-of-the-web authority.' },
+]
+
+export function getDR4Band(score: number): DR4Band {
+  const s = Math.max(0, Math.min(100, Math.round(score)))
+  return DR4_BANDS.find(b => s >= b.min && s <= b.max) ?? DR4_BANDS[0]
+}
+
+export function getDR4Rating(score: number): string { return getDR4Band(score).label }
+export function getDR4Color(score: number): string { return getDR4Band(score).color }
+
+/** Picks the right scale for whichever model a score came from. */
+export function ratingFor(score: number, scale: 'dr3' | 'dr4'): string {
+  return scale === 'dr4' ? getDR4Rating(score) : getDRRating(score)
+}
+export function colorFor(score: number, scale: 'dr3' | 'dr4'): string {
+  return scale === 'dr4' ? getDR4Color(score) : getDRColor(score)
+}
+
 export function getDRLabel(score: number): string {
   if (score >= 70) return 'Excellent'
   if (score >= 50) return 'Good'

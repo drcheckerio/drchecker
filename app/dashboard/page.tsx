@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import UpgradeButton from '@/components/paddle/UpgradeButton'
 import { DRResult } from '@/types'
-import { getDRColor, getDRRating } from '@/lib/utils'
+import { getDRColor, getDRRating, getDR4Color, getDR4Rating, colorFor, ratingFor } from '@/lib/utils'
 import {
   Crown, Shield, LogOut, Globe, Download, Copy, Check, ChevronUp, ChevronDown,
   ArrowUpDown, BarChart3, Zap, TrendingUp, AlertCircle
@@ -384,9 +384,10 @@ export default function DashboardPage() {
                 </thead>
                 <tbody>
                   {sorted.map((r, i) => {
-                    const color = getDRColor(r.dr)
-                    const rating = getDRRating(r.dr)
-                    const dr4Color = r.dr4 !== undefined ? getDRColor(r.dr4) : color
+                    const rowScale: 'dr3' | 'dr4' = shownMode === 'dr4' ? 'dr4' : 'dr3'
+                    const color = colorFor(r.dr, rowScale)
+                    const rating = ratingFor(r.dr, rowScale)
+                    const dr4Color = r.dr4 !== undefined ? getDR4Color(r.dr4) : color
                     const delta = r.dr4 !== undefined ? r.dr4 - r.dr : 0
                     return (
                       <tr key={i}>
@@ -411,11 +412,18 @@ export default function DashboardPage() {
                             <div className="flex items-center gap-2.5">
                               <div className="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-black flex-shrink-0"
                                 style={{ background: `${dr4Color}20`, color: dr4Color }}>{r.dr4 ?? '—'}</div>
-                              {r.dr4 !== undefined && delta !== 0 && (
-                                <span className="text-[11px] font-bold tabular-nums"
-                                  style={{ color: delta > 0 ? '#22C55E' : '#EF4444' }}>
-                                  {delta > 0 ? '+' : ''}{delta}
-                                </span>
+                              {r.dr4 !== undefined && (
+                                <div className="min-w-0">
+                                  <div className="text-[10px] font-bold leading-tight truncate" style={{ color: dr4Color }}>
+                                    {getDR4Rating(r.dr4)}
+                                  </div>
+                                  {delta !== 0 && (
+                                    <div className="text-[11px] font-bold tabular-nums leading-tight"
+                                      style={{ color: delta > 0 ? '#22C55E' : '#EF4444' }}>
+                                      {delta > 0 ? '+' : ''}{delta}
+                                    </div>
+                                  )}
+                                </div>
                               )}
                             </div>
                           </td>

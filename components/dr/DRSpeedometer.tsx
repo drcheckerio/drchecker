@@ -1,15 +1,17 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { getDRColor, getDRRating } from '@/lib/utils'
+import { getDRColor, getDRRating, colorFor, ratingFor } from '@/lib/utils'
 
 interface SpeedometerProps {
   score: number
+  /** Which rating scale the score belongs to. DR4 has its own ten bands. */
+  scale?: 'dr3' | 'dr4'
   size?: number
   animated?: boolean
   start?: boolean
 }
 
-export default function DRSpeedometer({ score, size = 280, animated = true, start = true }: SpeedometerProps) {
+export default function DRSpeedometer({ score, size = 280, animated = true, start = true, scale = 'dr3' }: SpeedometerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [currentScore, setCurrentScore] = useState(animated ? 0 : score)
   const animRef = useRef<number>()
@@ -126,9 +128,9 @@ export default function DRSpeedometer({ score, size = 280, animated = true, star
     ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fill()
   }, [currentScore, size])
 
-  const color = getDRColor(score)
-  const rating = getDRRating(score)
-  const displayColor = getDRColor(currentScore)
+  const color = colorFor(score, scale)
+  const rating = ratingFor(score, scale)
+  const displayColor = colorFor(currentScore, scale)
 
   return (
     <div className="flex flex-col items-center relative">
@@ -137,7 +139,7 @@ export default function DRSpeedometer({ score, size = 280, animated = true, star
           smaller gauges. The ratios below reproduce the original look at 280. */}
       <div className="text-center relative z-10" style={{ marginTop: -size * 0.17 }}>
         <div className="font-black leading-none" style={{ color: displayColor, fontSize: size * 0.19 }}>{currentScore}</div>
-        <div className="font-bold text-muted uppercase tracking-widest" style={{ fontSize: Math.max(9, size * 0.043), marginTop: size * 0.014 }}>DR SCORE</div>
+        <div className="font-bold text-muted uppercase tracking-widest" style={{ fontSize: Math.max(9, size * 0.043), marginTop: size * 0.014 }}>{scale === 'dr4' ? 'DR4 SCORE' : 'DR SCORE'}</div>
         <div className="inline-flex items-center gap-1.5 rounded-full font-bold"
           style={{
             background: `${color}20`, color, border: `1px solid ${color}45`,
