@@ -141,25 +141,26 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
       <div className="hidden lg:flex justify-end mb-3">
         <button onClick={downloadAsPNG} disabled={downloading}
           className="flex items-center gap-2 px-4 py-2 rounded-xl card text-sm font-semibold text-muted hover:text-white transition-colors disabled:opacity-50">
-          <Download className="w-4 h-4" /> {downloading ? 'Preparing...' : 'Download PNG'}
+          <Download className="w-4 h-4" /> {downloading ? 'Preparing...' : 'Download'}
         </button>
       </div>
 
       {/* ===== ON-SCREEN CARD ===== */}
-      <div ref={cardRef} className="rounded-2xl p-4 sm:p-6" style={{ background: '#0A0F1E', border: '1px solid rgba(148,163,184,0.12)' }}>
+      <div ref={cardRef} className="rounded-2xl p-3 sm:p-6" style={{ background: '#0A0F1E', border: '1px solid rgba(148,163,184,0.12)' }}>
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
 
           {/* Left: gauge */}
-          <div className="lg:col-span-3 card p-5 sm:p-6" style={{ background: 'rgba(15,22,41,0.65)' }}>
-            <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
-              <div>
-                <h3 className="font-extrabold text-base text-white tracking-wide">DOMAIN RATING</h3>
-                <p className="text-xs text-muted mt-0.5">Ahrefs Domain Rating</p>
+          <div className="lg:col-span-3 card p-3.5 sm:p-6" style={{ background: 'rgba(15,22,41,0.65)' }}>
+            <div className="flex items-start justify-between gap-2 mb-2 flex-nowrap">
+              <div className="min-w-0">
+                <h3 className="font-extrabold text-sm sm:text-base text-white tracking-wide">DOMAIN RATING</h3>
+                <p className="text-[11px] sm:text-xs text-muted mt-0.5 truncate">Ahrefs Domain Rating</p>
               </div>
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold"
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold flex-shrink-0"
                 style={{ background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.3)', color: '#22C55E' }}>
                 <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse-soft"></span>
-                Live Ahrefs Data
+                <span className="hidden sm:inline">Live Ahrefs Data</span>
+                <span className="sm:hidden">Live</span>
               </div>
             </div>
 
@@ -170,48 +171,61 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
             {/* Mobile comparison: horizontal bars instead of two gauges, so the
                 whole result fits on one phone screen and can be screenshotted. */}
             {hasDr4 && (
-              <div className="lg:hidden mt-1 space-y-3">
+              <div className="lg:hidden space-y-2.5">
                 {[
                   { label: 'DR3', sub: 'CLASSIC', val: result.dr, c: color, band: rating, isNew: false },
                   { label: 'DR4', sub: 'NEW MODEL', val: result.dr4 as number, c: dr4Color, band: dr4Rating, isNew: true },
                 ].map((row) => (
-                  <div key={row.label} className="rounded-2xl p-3.5"
+                  <div key={row.label} className="relative rounded-xl px-3 py-2.5 overflow-hidden"
                     style={{
-                      background: `linear-gradient(180deg, ${row.c}0f 0%, rgba(10,15,30,0) 100%)`,
-                      border: `1px solid ${row.c}66`,
-                      boxShadow: `0 0 20px ${row.c}22`,
+                      background: `linear-gradient(145deg, ${row.c}1a 0%, rgba(10,15,30,0.9) 55%, rgba(6,10,20,0.95) 100%)`,
+                      border: `1px solid ${row.c}59`,
+                      boxShadow: `0 6px 18px -8px ${row.c}99, inset 0 1px 0 rgba(255,255,255,0.10)`,
                     }}>
-                    <div className="flex items-center justify-between gap-2 mb-2.5">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-xl font-black" style={{ color: row.c }}>{row.label}</span>
-                        <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold tracking-wide whitespace-nowrap"
+                    {/* glossy top edge for depth */}
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px"
+                      style={{ background: `linear-gradient(90deg, transparent, ${row.c}bb, transparent)` }} />
+
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-lg font-black leading-none" style={{ color: row.c, textShadow: `0 0 14px ${row.c}66` }}>{row.label}</span>
+                        <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold tracking-wide whitespace-nowrap"
                           style={row.isNew
                             ? { background: 'rgba(255,138,30,0.18)', color: '#FFA94D', border: '1px solid rgba(255,138,30,0.45)' }
-                            : { background: 'rgba(255,255,255,0.06)', color: '#8B96AD', border: '1px solid rgba(255,255,255,0.08)' }}>{row.sub}</span>
+                            : { background: 'rgba(255,255,255,0.06)', color: '#8B96AD', border: '1px solid rgba(255,255,255,0.1)' }}>{row.sub}</span>
                       </div>
-                      <div className="flex items-center gap-2 flex-shrink-0">
-                        <span className="text-3xl font-black tabular-nums leading-none" style={{ color: row.c }}>{row.val}</span>
+                      <div className="flex items-center gap-1.5 flex-shrink-0">
+                        <span className="text-2xl font-black tabular-nums leading-none"
+                          style={{ color: row.c, textShadow: `0 0 18px ${row.c}55` }}>{row.val}</span>
                         {row.isNew && dr4Delta !== 0 && (
-                          <span className="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg text-xs font-black tabular-nums"
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-black tabular-nums"
                             style={{
-                              background: dr4Delta > 0 ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)',
+                              background: dr4Delta > 0 ? 'rgba(34,197,94,0.16)' : 'rgba(239,68,68,0.16)',
                               border: `1px solid ${dr4Delta > 0 ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)'}`,
                               color: dr4Delta > 0 ? '#22C55E' : '#EF4444',
                             }}>
-                            {dr4Delta > 0 ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                             {dr4Delta > 0 ? '+' : ''}{dr4Delta}
                           </span>
                         )}
                       </div>
                     </div>
-                    <div className="h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.08)' }}>
-                      <div className="h-full rounded-full transition-all duration-1000 ease-out"
-                        style={{ width: startAnim ? `${Math.max(2, row.val)}%` : '0%', background: row.c, boxShadow: `0 0 10px ${row.c}99` }} />
-                    </div>
-                    <div className="mt-2.5">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
+
+                    {/* bar and band share one row to keep the card short */}
+                    <div className="flex items-center gap-2.5 mt-2">
+                      <div className="flex-1 h-2 rounded-full overflow-hidden relative"
+                        style={{ background: 'rgba(0,0,0,0.45)', boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.6)' }}>
+                        <div className="h-full rounded-full transition-all duration-1000 ease-out relative"
+                          style={{
+                            width: startAnim ? `${Math.max(2, row.val)}%` : '0%',
+                            background: `linear-gradient(90deg, ${row.c}cc, ${row.c})`,
+                            boxShadow: `0 0 10px ${row.c}aa`,
+                          }}>
+                          <div className="absolute inset-x-0 top-0 h-1/2 rounded-full" style={{ background: 'rgba(255,255,255,0.22)' }} />
+                        </div>
+                      </div>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0"
                         style={{ background: `${row.c}1f`, color: row.c, border: `1px solid ${row.c}59` }}>
-                        <Check className="w-3.5 h-3.5" />
+                        <Check className="w-3 h-3" />
                         {row.band}
                       </span>
                     </div>
@@ -240,28 +254,27 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
               </div>
             </div>
             {/* Mobile-only: actions, between the credit and the result */}
-            <div className="lg:hidden grid grid-cols-2 gap-3 mt-3">
+            <div className="lg:hidden grid grid-cols-2 gap-2.5 mt-2.5">
               <button onClick={downloadAsPNG} disabled={downloading}
-                className="btn-primary py-3 text-sm gap-2 disabled:opacity-60">
-                <Download className="w-4 h-4" /> {downloading ? 'Preparing…' : 'Download PNG'}
+                className="btn-primary py-2.5 text-sm gap-2 disabled:opacity-60">
+                <Download className="w-4 h-4" /> {downloading ? 'Preparing…' : 'Download'}
               </button>
               <button onClick={shareResult}
-                className="flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-white transition-all"
+                className="flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold text-white transition-all"
                 style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)' }}>
-                <Share2 className="w-4 h-4" /> {shared ? 'Copied!' : 'Share Result'}
+                <Share2 className="w-4 h-4" /> {shared ? 'Copied!' : 'Share'}
               </button>
             </div>
 
             {/* Mobile-only: domain result info */}
-            <div className="lg:hidden rounded-xl p-3 mt-3" style={{ background: 'rgba(7,11,20,0.7)', border: '1px solid rgba(148,163,184,0.1)' }}>
-              <p className="text-xs text-muted mb-2 font-semibold">Result for</p>
-              <div className="flex items-center gap-2 mb-1.5">
-                <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: 'rgba(255,138,30,0.15)' }}>
-                  <Globe className="w-3.5 h-3.5" style={{ color: '#FF8A1E' }} />
+            <div className="lg:hidden rounded-xl p-2.5 mt-2.5" style={{ background: 'rgba(7,11,20,0.7)', border: '1px solid rgba(148,163,184,0.1)' }}>
+              <div className="flex items-center gap-2 mb-1">
+                <div className="w-5 h-5 rounded flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,138,30,0.15)' }}>
+                  <Globe className="w-3 h-3" style={{ color: '#FF8A1E' }} />
                 </div>
-                <span className="font-bold text-sm text-white">{domain}</span>
+                <span className="font-bold text-sm text-white truncate">{domain}</span>
               </div>
-              <p className="text-xs text-muted leading-relaxed">
+              <p className="text-[11px] text-muted leading-snug">
                 {hasDr4
                   ? <>{domain} scores <span className="font-extrabold" style={{ color }}>{result.dr} on DR3</span> and <span className="font-extrabold" style={{ color: dr4Color }}>{result.dr4} on DR4 ({dr4Rating})</span>. {drMessage}</>
                   : <>{domain} has a <span className="font-extrabold" style={{ color }}>DR of {result.dr}</span>. {drMessage}</>}
