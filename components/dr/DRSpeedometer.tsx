@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { getDRColor, getDRRating, colorFor, ratingFor } from '@/lib/utils'
+import { getDRColor, getDRRating, colorFor, ratingFor, DR4_BANDS } from '@/lib/utils'
 
 interface SpeedometerProps {
   score: number
@@ -68,12 +68,20 @@ export default function DRSpeedometer({ score, size = 280, animated = true, star
 
     const totalArc = Math.PI * 1.5
     const startAngle = Math.PI * 0.75
-    const segments = [
-      { from: 0, to: 30, color: '#EF4444', glow: 'rgba(239,68,68,0.5)' },
-      { from: 30, to: 50, color: '#F59E0B', glow: 'rgba(245,158,11,0.5)' },
-      { from: 50, to: 70, color: '#3B82F6', glow: 'rgba(59,130,246,0.5)' },
-      { from: 70, to: 100, color: '#22C55E', glow: 'rgba(34,197,94,0.5)' },
-    ]
+    // The arc must show the same bands as the score beneath it — a DR4 gauge
+    // drawn with DR3's four colours makes an "Elite" violet score look wrong.
+    const hexToGlow = (hex: string) => {
+      const n = parseInt(hex.slice(1), 16)
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},0.5)`
+    }
+    const segments = scale === 'dr4'
+      ? DR4_BANDS.map(b => ({ from: b.min, to: b.max + 1, color: b.color, glow: hexToGlow(b.color) }))
+      : [
+          { from: 0, to: 30, color: '#EF4444', glow: 'rgba(239,68,68,0.5)' },
+          { from: 30, to: 50, color: '#F59E0B', glow: 'rgba(245,158,11,0.5)' },
+          { from: 50, to: 70, color: '#3B82F6', glow: 'rgba(59,130,246,0.5)' },
+          { from: 70, to: 100, color: '#22C55E', glow: 'rgba(34,197,94,0.5)' },
+        ]
 
     segments.forEach(({ from, to, color, glow }) => {
       const s = startAngle + (from / 100) * totalArc
@@ -126,7 +134,7 @@ export default function DRSpeedometer({ score, size = 280, animated = true, star
     ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1.5; ctx.stroke()
     ctx.beginPath(); ctx.arc(cx - hubR * 0.3, cy - hubR * 0.3, hubR * 0.35, 0, Math.PI * 2)
     ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fill()
-  }, [currentScore, size])
+  }, [currentScore, size, scale])
 
   const color = colorFor(score, scale)
   const rating = ratingFor(score, scale)
@@ -137,7 +145,7 @@ export default function DRSpeedometer({ score, size = 280, animated = true, star
       <canvas ref={canvasRef} style={{ width: size, height: size }} />
       {/* The overlay scales with `size`; fixed type collided with the arc on
           smaller gauges. The ratios below reproduce the original look at 280. */}
-      <div className="text-center relative z-10" style={{ marginTop: -size * 0.17 }}>
+      <div className="text-center relative z-10" style={{ marginTop: -size * 0.09 }}>
         <div className="font-black leading-none" style={{ color: displayColor, fontSize: size * 0.19 }}>{currentScore}</div>
         <div className="font-bold text-muted uppercase tracking-widest" style={{ fontSize: Math.max(9, size * 0.043), marginTop: size * 0.014 }}>{scale === 'dr4' ? 'DR4 SCORE' : 'DR SCORE'}</div>
         <div className="inline-flex items-center gap-1.5 rounded-full font-bold"

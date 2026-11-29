@@ -1,6 +1,6 @@
 'use client'
 import { useRef, useState, useEffect } from 'react'
-import { Download, Globe, TrendingUp, ChevronRight, BarChart3, ArrowRight } from 'lucide-react'
+import { Download, Globe, TrendingUp, ChevronRight, BarChart3, ArrowRight, ChevronUp, ChevronDown, Check, Share2 } from 'lucide-react'
 import DRSpeedometer from './DRSpeedometer'
 import { DRResult } from '@/types'
 import { getDRColor, getDRRating, getDR4Color, getDR4Rating, colorFor, ratingFor } from '@/lib/utils'
@@ -18,6 +18,22 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
   const cardRef = useRef<HTMLDivElement>(null)
   const [startAnim, setStartAnim] = useState(false)
   const [downloading, setDownloading] = useState(false)
+  const [shared, setShared] = useState(false)
+
+  const shareResult = async () => {
+    const txt = hasDr4
+      ? `${domain} — DR3 ${result.dr}, DR4 ${result.dr4} (${getDR4Rating(result.dr4 as number)}) · checked on drchecker.io`
+      : `${domain} — DR ${result.dr} (${rating}) · checked on drchecker.io`
+    const url = typeof window !== 'undefined' ? `${window.location.origin}/?d=${encodeURIComponent(domain)}` : 'https://drchecker.io'
+    try {
+      if (typeof navigator !== 'undefined' && (navigator as any).share) {
+        await (navigator as any).share({ title: `${domain} Domain Rating`, text: txt, url })
+        return
+      }
+      await navigator.clipboard.writeText(`${txt}\n${url}`)
+      setShared(true); setTimeout(() => setShared(false), 2000)
+    } catch { /* user dismissed the share sheet */ }
+  }
   const headScale: 'dr3' | 'dr4' = mode === 'dr4' ? 'dr4' : 'dr3'
   const color = colorFor(result.dr, headScale)
   const rating = ratingFor(result.dr, headScale)
@@ -122,7 +138,7 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
 
   return (
     <div className="animate-slide-up">
-      <div className="flex justify-end mb-3">
+      <div className="hidden lg:flex justify-end mb-3">
         <button onClick={downloadAsPNG} disabled={downloading}
           className="flex items-center gap-2 px-4 py-2 rounded-xl card text-sm font-semibold text-muted hover:text-white transition-colors disabled:opacity-50">
           <Download className="w-4 h-4" /> {downloading ? 'Preparing...' : 'Download PNG'}
@@ -154,49 +170,53 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
             {/* Mobile comparison: horizontal bars instead of two gauges, so the
                 whole result fits on one phone screen and can be screenshotted. */}
             {hasDr4 && (
-              <div className="lg:hidden mt-1">
+              <div className="lg:hidden mt-1 space-y-3">
                 {[
-                  { label: 'DR3', sub: 'Classic', val: result.dr, c: color, band: rating },
-                  { label: 'DR4', sub: 'New model', val: result.dr4 as number, c: dr4Color, band: dr4Rating },
-                ].map((row, idx) => (
-                  <div key={row.label} className={idx ? 'mt-3' : ''}>
-                    <div className="flex items-baseline justify-between mb-1.5">
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="text-sm font-black" style={{ color: row.c }}>{row.label}</span>
-                        <span className="text-[10px] text-muted font-semibold uppercase tracking-wider">{row.sub}</span>
-                        {idx === 1 && (
-                          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold"
-                            style={{ background: 'rgba(255,138,30,0.15)', color: '#FFA94D', border: '1px solid rgba(255,138,30,0.3)' }}>NEW</span>
-                        )}
+                  { label: 'DR3', sub: 'CLASSIC', val: result.dr, c: color, band: rating, isNew: false },
+                  { label: 'DR4', sub: 'NEW MODEL', val: result.dr4 as number, c: dr4Color, band: dr4Rating, isNew: true },
+                ].map((row) => (
+                  <div key={row.label} className="rounded-2xl p-3.5"
+                    style={{
+                      background: `linear-gradient(180deg, ${row.c}0f 0%, rgba(10,15,30,0) 100%)`,
+                      border: `1px solid ${row.c}66`,
+                      boxShadow: `0 0 20px ${row.c}22`,
+                    }}>
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-xl font-black" style={{ color: row.c }}>{row.label}</span>
+                        <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold tracking-wide whitespace-nowrap"
+                          style={row.isNew
+                            ? { background: 'rgba(255,138,30,0.18)', color: '#FFA94D', border: '1px solid rgba(255,138,30,0.45)' }
+                            : { background: 'rgba(255,255,255,0.06)', color: '#8B96AD', border: '1px solid rgba(255,255,255,0.08)' }}>{row.sub}</span>
                       </div>
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-2xl font-black tabular-nums" style={{ color: row.c }}>{row.val}</span>
-                        {idx === 1 && dr4Delta !== 0 && (
-                          <span className="text-xs font-bold tabular-nums"
-                            style={{ color: dr4Delta > 0 ? '#22C55E' : '#EF4444' }}>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <span className="text-3xl font-black tabular-nums leading-none" style={{ color: row.c }}>{row.val}</span>
+                        {row.isNew && dr4Delta !== 0 && (
+                          <span className="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg text-xs font-black tabular-nums"
+                            style={{
+                              background: dr4Delta > 0 ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)',
+                              border: `1px solid ${dr4Delta > 0 ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.45)'}`,
+                              color: dr4Delta > 0 ? '#22C55E' : '#EF4444',
+                            }}>
+                            {dr4Delta > 0 ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                             {dr4Delta > 0 ? '+' : ''}{dr4Delta}
                           </span>
                         )}
                       </div>
                     </div>
-                    <div className="h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.07)' }}>
+                    <div className="h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.08)' }}>
                       <div className="h-full rounded-full transition-all duration-1000 ease-out"
-                        style={{ width: startAnim ? `${Math.max(2, row.val)}%` : '0%', background: row.c }} />
+                        style={{ width: startAnim ? `${Math.max(2, row.val)}%` : '0%', background: row.c, boxShadow: `0 0 10px ${row.c}99` }} />
                     </div>
-                    <div className="mt-1.5">
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold"
-                        style={{ background: `${row.c}1f`, color: row.c, border: `1px solid ${row.c}40` }}>
-                        <span className="w-1.5 h-1.5 rounded-full" style={{ background: row.c }}></span>
+                    <div className="mt-2.5">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
+                        style={{ background: `${row.c}1f`, color: row.c, border: `1px solid ${row.c}59` }}>
+                        <Check className="w-3.5 h-3.5" />
                         {row.band}
                       </span>
                     </div>
                   </div>
                 ))}
-                <div className="flex items-center justify-between mt-3">
-                  <span className="text-[10px] text-muted font-semibold">0</span>
-                  <span className="text-[10px] text-muted font-semibold">DR scale</span>
-                  <span className="text-[10px] text-muted font-semibold">100</span>
-                </div>
               </div>
             )}
 
@@ -219,6 +239,19 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
                 <span className="text-xs text-muted hidden sm:inline">— Free Bulk Ahrefs DR Checker</span>
               </div>
             </div>
+            {/* Mobile-only: actions, between the credit and the result */}
+            <div className="lg:hidden grid grid-cols-2 gap-3 mt-3">
+              <button onClick={downloadAsPNG} disabled={downloading}
+                className="btn-primary py-3 text-sm gap-2 disabled:opacity-60">
+                <Download className="w-4 h-4" /> {downloading ? 'Preparing…' : 'Download PNG'}
+              </button>
+              <button onClick={shareResult}
+                className="flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-white transition-all"
+                style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)' }}>
+                <Share2 className="w-4 h-4" /> {shared ? 'Copied!' : 'Share Result'}
+              </button>
+            </div>
+
             {/* Mobile-only: domain result info */}
             <div className="lg:hidden rounded-xl p-3 mt-3" style={{ background: 'rgba(7,11,20,0.7)', border: '1px solid rgba(148,163,184,0.1)' }}>
               <p className="text-xs text-muted mb-2 font-semibold">Result for</p>
