@@ -30,12 +30,13 @@ export const DR4_BANDS: DR4Band[] = [
   { min: 0,  max: 9,   label: 'Poor',        color: '#EF4444', blurb: 'Almost no link authority yet.' },
   { min: 10, max: 19,  label: 'Fair',        color: '#F97316', blurb: 'Early signs of a backlink profile.' },
   { min: 20, max: 29,  label: 'Good',        color: '#F59E0B', blurb: 'A real profile is forming.' },
-  { min: 30, max: 39,  label: 'Solid',       color: '#EAB308', blurb: 'Competitive in low-difficulty niches.' },
-  { min: 40, max: 49,  label: 'Strong',      color: '#A3E635', blurb: 'Holds its own against most mid-tier sites.' },
-  { min: 50, max: 59,  label: 'Very Strong', color: '#4ADE80', blurb: 'Established authority with quality links.' },
-  { min: 60, max: 69,  label: 'Impressive',  color: '#22C55E', blurb: 'Well above the typical site in any niche.' },
-  { min: 70, max: 79,  label: 'Excellent',   color: '#10B981', blurb: 'A genuinely authoritative domain.' },
-  { min: 80, max: 89,  label: 'Outstanding', color: '#14B8A6', blurb: 'Among the strongest sites on the web.' },
+  { min: 30, max: 39,  label: 'Strong',      color: '#EAB308', blurb: 'Competitive in low-difficulty niches.' },
+  { min: 40, max: 49,  label: 'Best',        color: '#A3E635', blurb: 'Holds its own against most mid-tier sites.' },
+  { min: 50, max: 59,  label: 'Impressive',  color: '#22C55E', blurb: 'Established authority with quality links.' },
+  // Brilliant uses chess.com's brilliant-move teal.
+  { min: 60, max: 69,  label: 'Brilliant',   color: '#26C2A3', blurb: 'Well above the typical site in any niche.' },
+  { min: 70, max: 79,  label: 'Excellent',   color: '#06B6D4', blurb: 'A genuinely authoritative domain.' },
+  { min: 80, max: 89,  label: 'Outstanding', color: '#3B82F6', blurb: 'Among the strongest sites on the web.' },
   { min: 90, max: 100, label: 'Elite',       color: '#8B5CF6', blurb: 'Top-of-the-web authority.' },
 ]
 
