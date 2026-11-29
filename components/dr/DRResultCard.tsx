@@ -3,7 +3,7 @@ import { useRef, useState, useEffect } from 'react'
 import { Download, Globe, TrendingUp, ChevronRight, BarChart3, ArrowRight, ChevronUp, ChevronDown, Check, Share2 } from 'lucide-react'
 import DRSpeedometer from './DRSpeedometer'
 import { DRResult } from '@/types'
-import { getDRColor, getDRRating, getDR4Color, getDR4Rating, colorFor, ratingFor } from '@/lib/utils'
+import { getDRColor, getDRRating, getDR4Color, getDR4Rating, getDR4Band, colorFor, ratingFor, DR4_BANDS } from '@/lib/utils'
 import Link from 'next/link'
 
 interface DRResultCardProps {
@@ -98,18 +98,28 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
     return () => obs.disconnect()
   }, [])
 
-  const scoreRanges = [
-    { range: '0 – 29', label: 'Poor', color: '#EF4444', active: result.dr < 30 },
-    { range: '30 – 49', label: 'Fair', color: '#F59E0B', active: result.dr >= 30 && result.dr < 50 },
-    { range: '50 – 69', label: 'Good', color: '#3B82F6', active: result.dr >= 50 && result.dr < 70 },
-    { range: '70 – 100', label: 'Excellent', color: '#22C55E', active: result.dr >= 70 },
-  ]
+  // The legend must describe the model actually on screen — a DR4 score next
+  // to DR3's four bands contradicts itself.
+  const scoreRanges = headScale === 'dr4'
+    ? DR4_BANDS.map(b => ({
+        range: `${b.min} – ${b.max}`,
+        label: b.label,
+        color: b.color,
+        active: result.dr >= b.min && result.dr <= b.max,
+      }))
+    : [
+        { range: '0 – 29', label: 'Poor', color: '#EF4444', active: result.dr < 30 },
+        { range: '30 – 49', label: 'Fair', color: '#F59E0B', active: result.dr >= 30 && result.dr < 50 },
+        { range: '50 – 69', label: 'Good', color: '#3B82F6', active: result.dr >= 50 && result.dr < 70 },
+        { range: '70 – 100', label: 'Excellent', color: '#22C55E', active: result.dr >= 70 },
+      ]
 
-  const drMessage =
-    result.dr >= 70 ? 'Top-tier rating — an outstanding backlink profile.' :
-    result.dr >= 50 ? 'Solid rating — a healthy, growing backlink profile.' :
-    result.dr >= 30 ? 'Moderate rating — clear room to increase authority.' :
-    'Low rating — increasing DR will unlock real SEO power.'
+  const drMessage = headScale === 'dr4'
+    ? getDR4Band(result.dr).blurb
+    : result.dr >= 70 ? 'Top-tier rating — an outstanding backlink profile.' :
+      result.dr >= 50 ? 'Solid rating — a healthy, growing backlink profile.' :
+      result.dr >= 30 ? 'Moderate rating — clear room to increase authority.' :
+      'Low rating — increasing DR will unlock real SEO power.'
 
   const downloadAsPNG = async () => {
     try {
@@ -287,7 +297,7 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
             {hasDr4 ? dr4Card : (
             <div className="grid grid-cols-2 gap-4">
               <div className="card p-4" style={{ background: 'rgba(15,22,41,0.65)' }}>
-                <p className="text-xs text-muted font-semibold mb-3">DR Score</p>
+                <p className="text-xs text-muted font-semibold mb-3">{headScale === 'dr4' ? 'DR4 Score' : 'DR Score'}</p>
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(255,138,30,0.15)', border: '1px solid rgba(255,138,30,0.3)' }}>
                     <TrendingUp className="w-5 h-5" style={{ color: '#FF8A1E' }} />
@@ -315,8 +325,8 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
 
             {!hasDr4 && (
             <div className="card p-4" style={{ background: 'rgba(15,22,41,0.65)' }}>
-              <p className="text-xs font-extrabold text-white uppercase tracking-wider mb-3">DR Score Range</p>
-              <div className="grid grid-cols-2 gap-2">
+              <p className="text-xs font-extrabold text-white uppercase tracking-wider mb-3">{headScale === 'dr4' ? 'DR4 Score Range' : 'DR Score Range'}</p>
+              <div className={`grid gap-2 ${headScale === 'dr4' ? 'grid-cols-2' : 'grid-cols-2'}`}>
                 {scoreRanges.map((r) => (
                   <div key={r.label} className="rounded-xl p-2.5"
                     style={{
@@ -395,7 +405,7 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
             <div style={{ flex: '1 1 45%', display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div style={{ display: 'flex', gap: 14 }}>
                 <div style={{ flex: 1, background: '#101830', border: '1px solid #2A3348', borderRadius: 14, padding: 16 }}>
-                  <div style={{ fontSize: 11, color: '#8B96AD', fontWeight: 600, marginBottom: 8 }}>DR Score</div>
+                  <div style={{ fontSize: 11, color: '#8B96AD', fontWeight: 600, marginBottom: 8 }}>{headScale === 'dr4' ? 'DR4 Score' : 'DR Score'}</div>
                   <div style={{ fontSize: 26, fontWeight: 900, color }}>{result.dr}<span style={{ fontSize: 12, color: '#8B96AD', fontWeight: 500 }}> /100</span></div>
                 </div>
                 <div style={{ flex: 1, background: '#101830', border: '1px solid #2A3348', borderRadius: 14, padding: 16 }}>
@@ -405,7 +415,7 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
               </div>
 
               <div style={{ background: '#101830', border: '1px solid #2A3348', borderRadius: 14, padding: 16 }}>
-                <div style={{ fontSize: 11, color: '#fff', fontWeight: 800, letterSpacing: 1, marginBottom: 10 }}>DR SCORE RANGE</div>
+                <div style={{ fontSize: 11, color: '#fff', fontWeight: 800, letterSpacing: 1, marginBottom: 10 }}>{headScale === 'dr4' ? 'DR4 SCORE RANGE' : 'DR SCORE RANGE'}</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                   {scoreRanges.map((r) => (
                     <div key={r.label} style={{

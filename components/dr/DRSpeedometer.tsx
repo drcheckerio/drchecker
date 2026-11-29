@@ -101,15 +101,9 @@ export default function DRSpeedometer({ score, size = 280, animated = true, star
       ctx.strokeStyle = grad; ctx.lineWidth = lineWidth * 0.3; ctx.stroke()
     })
 
-    for (let i = 0; i <= 10; i += 5) {
-      const value = i * 10
-      const angle = startAngle + (value / 100) * totalArc
-      const textR = radius - lineWidth / 2 - 20
-      ctx.fillStyle = 'rgba(255,255,255,0.7)'
-      ctx.font = `bold ${size * 0.046}px Inter, sans-serif`
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-      ctx.fillText(value.toString(), cx + Math.cos(angle) * textR, cy + Math.sin(angle) * textR)
-    }
+    // No 0/50/100 tick labels. They sat inside the ring and collided with the
+    // needle and the score in the exported PNG. The coloured bands and the
+    // rating pill already give the scale.
 
     const needleAngle = startAngle + (currentScore / 100) * totalArc
     const needleLength = radius - lineWidth / 2 - 8
