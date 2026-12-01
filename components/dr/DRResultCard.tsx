@@ -48,7 +48,7 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
   // Compact DR4 panel — sits where the two stat tiles normally go on desktop,
   // and under the gauge on mobile. Smaller gauge, same live needle.
   const dr4Card = hasDr4 ? (
-    <div className="card p-4" style={{ background: 'rgba(15,22,41,0.65)', border: '1px solid rgba(255,138,30,0.35)' }}>
+    <div className="card p-3.5 sm:p-5" style={{ background: 'rgba(15,22,41,0.65)', border: '1px solid rgba(255,138,30,0.35)' }}>
       <div className="flex items-center justify-between gap-2 mb-1">
         <div>
           <p className="text-xs font-extrabold tracking-wide" style={{ color: '#FFA94D' }}>DR4 · NEW MODEL</p>
@@ -58,11 +58,9 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
           style={{ background: 'rgba(255,138,30,0.16)', border: '1px solid rgba(255,138,30,0.4)', color: '#FFA94D' }}>NEW</span>
       </div>
       <div className="flex justify-center">
-        <DRSpeedometer score={result.dr4 as number} size={165} animated={true} start={startAnim} scale="dr4" />
+        <DRSpeedometer score={result.dr4 as number} size={200} animated={true} start={startAnim} scale="dr4" />
       </div>
       <div className="flex items-center justify-center gap-2 mt-1">
-        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold"
-          style={{ background: `${dr4Color}1f`, color: dr4Color, border: `1px solid ${dr4Color}40` }}>{dr4Rating}</span>
         <span className="text-[11px] text-muted font-semibold">vs DR3 {result.dr}</span>
         <span className="px-2 py-0.5 rounded-lg text-xs font-black tabular-nums"
           style={{
@@ -72,9 +70,6 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
           {dr4Delta > 0 ? '+' : ''}{dr4Delta}
         </span>
       </div>
-      <p className="text-[11px] text-muted leading-snug text-center mt-2">
-        Ahrefs&apos; new rating model, running alongside the classic DR3. It judges link quality more strictly.
-      </p>
     </div>
   ) : null
 
@@ -157,13 +152,16 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
 
       {/* ===== ON-SCREEN CARD ===== */}
       <div ref={cardRef} className="rounded-2xl p-3 sm:p-6" style={{ background: '#0A0F1E', border: '1px solid rgba(148,163,184,0.12)' }}>
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <div className={`grid grid-cols-1 gap-4 ${hasDr4 ? 'lg:grid-cols-2' : 'lg:grid-cols-5'}`}>
 
           {/* Left: gauge */}
-          <div className="lg:col-span-3 card p-3.5 sm:p-6" style={{ background: 'rgba(15,22,41,0.65)' }}>
+          <div className={`card p-3.5 sm:p-5 ${hasDr4 ? '' : 'lg:col-span-3'}`} style={{ background: 'rgba(15,22,41,0.65)' }}>
             <div className="flex items-start justify-between gap-2 mb-2 flex-nowrap">
               <div className="min-w-0">
-                <h3 className="font-extrabold text-sm sm:text-base text-white tracking-wide">DOMAIN RATING</h3>
+                <h3 className="font-extrabold text-sm sm:text-base text-white tracking-wide">
+                  <span className={hasDr4 ? 'hidden lg:inline' : 'hidden'}>DR3 · CLASSIC</span>
+                  <span className={hasDr4 ? 'lg:hidden' : ''}>DOMAIN RATING</span>
+                </h3>
                 <p className="text-[11px] sm:text-xs text-muted mt-0.5 truncate">Ahrefs Domain Rating</p>
               </div>
               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold flex-shrink-0"
@@ -175,7 +173,7 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
             </div>
 
             <div className={`${hasDr4 ? 'hidden lg:flex' : 'flex'} justify-center my-1`}>
-              <DRSpeedometer score={result.dr} size={250} animated={true} start={startAnim} scale={headScale} />
+              <DRSpeedometer score={result.dr} size={hasDr4 ? 200 : 240} animated={true} start={startAnim} scale={headScale} />
             </div>
 
             {/* Mobile comparison: horizontal bars instead of two gauges, so the
@@ -293,7 +291,7 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
           </div>
 
           {/* Right: panels — desktop only */}
-          <div className="hidden lg:flex lg:col-span-2 flex-col gap-4">
+          <div className={`hidden lg:flex flex-col gap-4 ${hasDr4 ? '' : 'lg:col-span-2'}`}>
             {hasDr4 ? dr4Card : (
             <div className="grid grid-cols-2 gap-4">
               <div className="card p-4" style={{ background: 'rgba(15,22,41,0.65)' }}>

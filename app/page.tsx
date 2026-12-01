@@ -55,14 +55,16 @@ export default function HomePage() {
     }
   }, [result])
 
-  const handleCheck = async (overrideDomain?: string) => {
+  const handleCheck = async (overrideDomain?: string, overrideMode?: 'dr3' | 'dr4' | 'both') => {
     const target = overrideDomain ?? domain
     if (!target.trim()) return
     if (overrideDomain) setDomain(overrideDomain)
     setLoading(true); setError(''); setResult(null)
     try {
       const clean = cleanDomain(target)
-      const useMode = mode   // single checks: all three models are free
+      // Passed explicitly when a model button triggers the run, because
+      // React state has not updated yet at that point.
+      const useMode = overrideMode ?? mode
       const headers: Record<string, string> = { 'Content-Type': 'application/json' }
       if (session?.access_token) headers['Authorization'] = `Bearer ${session.access_token}`
       const res = await fetch('/api/dr-check', {
@@ -175,7 +177,12 @@ export default function HomePage() {
                     const on = mode === opt.k
                     return (
                       <button key={opt.k} type="button" disabled={loading}
-                        onClick={() => setMode(opt.k)}
+                        onClick={() => {
+                          setMode(opt.k)
+                          // Switching model re-runs straight away and the existing
+                          // effect scrolls to the refreshed card.
+                          if (opt.k !== mode && domain.trim() && (result || error)) handleCheck(undefined, opt.k)
+                        }}
                         className="rounded-xl px-3 py-2 text-center transition-all disabled:opacity-60"
                         style={{
                           background: on ? 'rgba(255,138,30,0.12)' : 'rgba(255,255,255,0.03)',
