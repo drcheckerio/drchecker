@@ -152,7 +152,66 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
 
       {/* ===== ON-SCREEN CARD ===== */}
       <div ref={cardRef} className="rounded-2xl p-3 sm:p-6" style={{ background: '#0A0F1E', border: '1px solid rgba(148,163,184,0.12)' }}>
-        <div className={`grid grid-cols-1 gap-4 ${hasDr4 ? 'lg:grid-cols-2' : 'lg:grid-cols-5'}`}>
+        {/* ===== Desktop compare: one card, landscape, both gauges parallel ===== */}
+        {hasDr4 && (
+          <div className="hidden lg:block">
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,138,30,0.15)' }}>
+                  <Globe className="w-4 h-4" style={{ color: '#FF8A1E' }} />
+                </div>
+                <h3 className="font-extrabold text-base text-white truncate">{domain}</h3>
+                <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold flex-shrink-0"
+                  style={{ background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.3)', color: '#22C55E' }}>
+                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse-soft"></span>
+                  Live Ahrefs Data
+                </span>
+              </div>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logo-mark.png" alt="drchecker.io" width={18} height={18} className="rounded" />
+                <span className="text-xs font-bold text-white">Checked on <span style={{ color: '#FF8A1E' }}>drchecker.io</span></span>
+              </div>
+            </div>
+
+            <div className="grid items-stretch" style={{ gridTemplateColumns: '1fr 1fr' }}>
+              {[
+                { label: 'DR3', sub: 'CLASSIC', val: result.dr, c: color, band: rating, scale: 'dr3' as const, isNew: false },
+                { label: 'DR4', sub: 'NEW MODEL', val: result.dr4 as number, c: dr4Color, band: dr4Rating, scale: 'dr4' as const, isNew: true },
+              ].map((m, i) => (
+                <div key={m.label} className="flex flex-col items-center px-5"
+                  style={i === 0 ? { borderRight: '1px solid rgba(148,163,184,0.14)' } : undefined}>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-sm font-black tracking-wide" style={{ color: m.c }}>{m.label}</span>
+                    <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold tracking-wide"
+                      style={m.isNew
+                        ? { background: 'rgba(255,138,30,0.18)', color: '#FFA94D', border: '1px solid rgba(255,138,30,0.45)' }
+                        : { background: 'rgba(255,255,255,0.06)', color: '#8B96AD', border: '1px solid rgba(255,255,255,0.1)' }}>{m.sub}</span>
+                  </div>
+                  <DRSpeedometer score={m.val} size={158} animated={true} start={startAnim} scale={m.scale} />
+                  {m.isNew && dr4Delta !== 0 && (
+                    <span className="mt-1 inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-black tabular-nums"
+                      style={{
+                        background: dr4Delta > 0 ? 'rgba(34,197,94,0.14)' : 'rgba(239,68,68,0.14)',
+                        border: `1px solid ${dr4Delta > 0 ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)'}`,
+                        color: dr4Delta > 0 ? '#22C55E' : '#EF4444',
+                      }}>
+                      {dr4Delta > 0 ? '+' : ''}{dr4Delta} vs DR3
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <p className="text-xs text-muted leading-relaxed text-center mt-4 pt-3 max-w-3xl mx-auto"
+              style={{ borderTop: '1px solid rgba(148,163,184,0.12)' }}>
+              {domain} scores <span className="font-extrabold" style={{ color }}>{result.dr} on DR3</span> and{' '}
+              <span className="font-extrabold" style={{ color: dr4Color }}>{result.dr4} on DR4 ({dr4Rating})</span>. {drMessage}
+            </p>
+          </div>
+        )}
+
+        <div className={`grid grid-cols-1 gap-4 ${hasDr4 ? 'lg:hidden' : 'lg:grid-cols-5'}`}>
 
           {/* Left: gauge */}
           <div className={`card p-3.5 sm:p-5 ${hasDr4 ? '' : 'lg:col-span-3'}`} style={{ background: 'rgba(15,22,41,0.65)' }}>
