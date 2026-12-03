@@ -152,62 +152,81 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
 
       {/* ===== ON-SCREEN CARD ===== */}
       <div ref={cardRef} className="rounded-2xl p-3 sm:p-6" style={{ background: '#0A0F1E', border: '1px solid rgba(148,163,184,0.12)' }}>
-        {/* ===== Desktop compare: one card, landscape, both gauges parallel ===== */}
+        {/* ===== Desktop compare: gauges left, details right ===== */}
         {hasDr4 && (
-          <div className="hidden lg:block">
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,138,30,0.15)' }}>
-                  <Globe className="w-4 h-4" style={{ color: '#FF8A1E' }} />
-                </div>
-                <h3 className="font-extrabold text-base text-white truncate">{domain}</h3>
-                <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold flex-shrink-0"
-                  style={{ background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.3)', color: '#22C55E' }}>
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse-soft"></span>
-                  Live Ahrefs Data
-                </span>
-              </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo-mark.png" alt="drchecker.io" width={18} height={18} className="rounded" />
-                <span className="text-xs font-bold text-white">Checked on <span style={{ color: '#FF8A1E' }}>drchecker.io</span></span>
-              </div>
-            </div>
+          <div className="hidden lg:grid gap-6 items-center" style={{ gridTemplateColumns: '1.3fr 1fr' }}>
 
-            <div className="grid items-stretch" style={{ gridTemplateColumns: '1fr 1fr' }}>
+            {/* Left: both gauges, identical size, delta centred between them */}
+            <div className="grid items-center" style={{ gridTemplateColumns: '1fr auto 1fr' }}>
               {[
-                { label: 'DR3', sub: 'CLASSIC', val: result.dr, c: color, band: rating, scale: 'dr3' as const, isNew: false },
-                { label: 'DR4', sub: 'NEW MODEL', val: result.dr4 as number, c: dr4Color, band: dr4Rating, scale: 'dr4' as const, isNew: true },
+                { label: 'DR3', sub: 'CLASSIC', val: result.dr, c: color, scale: 'dr3' as const, isNew: false },
+                { label: 'DR4', sub: 'NEW MODEL', val: result.dr4 as number, c: dr4Color, scale: 'dr4' as const, isNew: true },
               ].map((m, i) => (
-                <div key={m.label} className="flex flex-col items-center px-5"
-                  style={i === 0 ? { borderRight: '1px solid rgba(148,163,184,0.14)' } : undefined}>
-                  <div className="flex items-center gap-2 mb-1">
+                <div key={m.label} className={`flex flex-col items-center ${i === 1 ? 'order-3' : ''}`}>
+                  <div className="flex items-center gap-1.5 mb-1">
                     <span className="text-sm font-black tracking-wide" style={{ color: m.c }}>{m.label}</span>
-                    <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold tracking-wide"
+                    <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold tracking-wide whitespace-nowrap"
                       style={m.isNew
                         ? { background: 'rgba(255,138,30,0.18)', color: '#FFA94D', border: '1px solid rgba(255,138,30,0.45)' }
                         : { background: 'rgba(255,255,255,0.06)', color: '#8B96AD', border: '1px solid rgba(255,255,255,0.1)' }}>{m.sub}</span>
                   </div>
-                  <DRSpeedometer score={m.val} size={158} animated={true} start={startAnim} scale={m.scale} />
-                  {m.isNew && dr4Delta !== 0 && (
-                    <span className="mt-1 inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-black tabular-nums"
-                      style={{
-                        background: dr4Delta > 0 ? 'rgba(34,197,94,0.14)' : 'rgba(239,68,68,0.14)',
-                        border: `1px solid ${dr4Delta > 0 ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)'}`,
-                        color: dr4Delta > 0 ? '#22C55E' : '#EF4444',
-                      }}>
-                      {dr4Delta > 0 ? '+' : ''}{dr4Delta} vs DR3
-                    </span>
-                  )}
+                  <DRSpeedometer score={m.val} size={168} animated={true} start={startAnim} scale={m.scale} />
                 </div>
               ))}
+
+              {/* Centre: the change between the two models */}
+              <div className="order-2 flex flex-col items-center px-3">
+                <span className="text-[9px] font-bold uppercase tracking-widest text-muted mb-1.5">Change</span>
+                <span className="inline-flex items-center justify-center rounded-xl px-3 py-2 text-lg font-black tabular-nums"
+                  style={{
+                    background: dr4Delta > 0 ? 'rgba(34,197,94,0.14)' : dr4Delta < 0 ? 'rgba(239,68,68,0.14)' : 'rgba(255,255,255,0.05)',
+                    border: `1px solid ${dr4Delta > 0 ? 'rgba(34,197,94,0.45)' : dr4Delta < 0 ? 'rgba(239,68,68,0.45)' : 'rgba(255,255,255,0.12)'}`,
+                    color: dr4Delta > 0 ? '#22C55E' : dr4Delta < 0 ? '#EF4444' : '#8B96AD',
+                  }}>
+                  {dr4Delta > 0 ? '+' : ''}{dr4Delta}
+                </span>
+              </div>
             </div>
 
-            <p className="text-xs text-muted leading-relaxed text-center mt-4 pt-3 max-w-3xl mx-auto"
-              style={{ borderTop: '1px solid rgba(148,163,184,0.12)' }}>
-              {domain} scores <span className="font-extrabold" style={{ color }}>{result.dr} on DR3</span> and{' '}
-              <span className="font-extrabold" style={{ color: dr4Color }}>{result.dr4} on DR4 ({dr4Rating})</span>. {drMessage}
-            </p>
+            {/* Right: everything else */}
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,138,30,0.15)' }}>
+                  <Globe className="w-4 h-4" style={{ color: '#FF8A1E' }} />
+                </div>
+                <h3 className="font-extrabold text-base text-white truncate">{domain}</h3>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                {[
+                  { k: 'DR3', v: result.dr, c: color, band: rating },
+                  { k: 'DR4', v: result.dr4 as number, c: dr4Color, band: dr4Rating },
+                ].map(x => (
+                  <div key={x.k} className="rounded-xl px-3 py-2.5" style={{ background: `${x.c}12`, border: `1px solid ${x.c}3d` }}>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-muted">{x.k}</div>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-2xl font-black tabular-nums" style={{ color: x.c }}>{x.v}</span>
+                      <span className="text-[11px] font-bold truncate" style={{ color: x.c }}>{x.band}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <p className="text-xs text-muted leading-relaxed">{drMessage}</p>
+
+              <div className="flex items-center justify-between gap-2 mt-auto pt-2">
+                <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold"
+                  style={{ background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.3)', color: '#22C55E' }}>
+                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse-soft"></span>
+                  Live Ahrefs Data
+                </span>
+                <span className="flex items-center gap-1.5">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/logo-mark.png" alt="drchecker.io" width={16} height={16} className="rounded" />
+                  <span className="text-[11px] font-bold text-white">Checked on <span style={{ color: '#FF8A1E' }}>drchecker.io</span></span>
+                </span>
+              </div>
+            </div>
           </div>
         )}
 
@@ -232,7 +251,7 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
             </div>
 
             <div className={`${hasDr4 ? 'hidden lg:flex' : 'flex'} justify-center my-1`}>
-              <DRSpeedometer score={result.dr} size={hasDr4 ? 200 : 240} animated={true} start={startAnim} scale={headScale} />
+              <DRSpeedometer score={result.dr} size={hasDr4 ? 200 : 215} animated={true} start={startAnim} scale={headScale} />
             </div>
 
             {/* Mobile comparison: horizontal bars instead of two gauges, so the
@@ -382,28 +401,30 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
 
             {!hasDr4 && (
             <div className="card p-4" style={{ background: 'rgba(15,22,41,0.65)' }}>
-              <p className="text-xs font-extrabold text-white uppercase tracking-wider mb-3">{headScale === 'dr4' ? 'DR4 Score Range' : 'DR Score Range'}</p>
-              <div className={`grid gap-2 ${headScale === 'dr4' ? 'grid-cols-2' : 'grid-cols-2'}`}>
+              <p className="text-xs font-extrabold text-white uppercase tracking-wider mb-2.5">{headScale === 'dr4' ? 'DR4 Score Range' : 'DR Score Range'}</p>
+              {/* One strip rather than a grid of cards — the DR4 scale has ten
+                  bands and the grid made this panel taller than the gauge. */}
+              <div className="flex gap-0.5 h-3 rounded-full overflow-hidden">
                 {scoreRanges.map((r) => (
-                  <div key={r.label} className="rounded-xl p-2.5"
-                    style={{
-                      background: r.active ? `${r.color}1E` : 'rgba(255,255,255,0.02)',
-                      border: `1px solid ${r.active ? `${r.color}50` : 'rgba(255,255,255,0.06)'}`,
-                      boxShadow: r.active ? `0 0 14px ${r.color}25` : 'none',
-                    }}>
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <span className="w-2 h-2 rounded-full" style={{ background: r.color }}></span>
-                      <span className="text-xs font-extrabold" style={{ color: r.active ? r.color : 'rgba(255,255,255,0.4)' }}>{r.range}</span>
-                    </div>
-                    <p className="text-xs font-bold" style={{ color: r.active ? r.color : 'rgba(255,255,255,0.3)' }}>{r.label}</p>
-                  </div>
+                  <div key={r.label} className="flex-1 transition-all"
+                    style={{ background: r.color, opacity: r.active ? 1 : 0.26, boxShadow: r.active ? `0 0 10px ${r.color}` : 'none' }} />
                 ))}
+              </div>
+              <div className="flex items-center justify-between mt-1.5">
+                <span className="text-[10px] text-muted font-semibold">0</span>
+                {scoreRanges.filter(r => r.active).map(r => (
+                  <span key={r.label} className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+                    style={{ background: `${r.color}1f`, color: r.color, border: `1px solid ${r.color}59` }}>
+                    {r.range} · {r.label}
+                  </span>
+                ))}
+                <span className="text-[10px] text-muted font-semibold">100</span>
               </div>
             </div>
             )}
 
             {/* Result for — below DR Score Range */}
-            <div className="rounded-xl p-4 flex-1" style={{ background: 'rgba(7,11,20,0.7)', border: '1px solid rgba(148,163,184,0.1)' }}>
+            <div className="rounded-xl p-4" style={{ background: 'rgba(7,11,20,0.7)', border: '1px solid rgba(148,163,184,0.1)' }}>
               <p className="text-xs text-muted mb-2 font-semibold">Result for</p>
               <div className="flex items-center gap-2 mb-1.5">
                 <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: 'rgba(255,138,30,0.15)' }}>
@@ -473,17 +494,20 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
 
               <div style={{ background: '#101830', border: '1px solid #2A3348', borderRadius: 14, padding: 16 }}>
                 <div style={{ fontSize: 11, color: '#fff', fontWeight: 800, letterSpacing: 1, marginBottom: 10 }}>{headScale === 'dr4' ? 'DR4 SCORE RANGE' : 'DR SCORE RANGE'}</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <div style={{ display: 'flex', gap: 2, height: 12, borderRadius: 999, overflow: 'hidden' }}>
                   {scoreRanges.map((r) => (
-                    <div key={r.label} style={{
-                      borderRadius: 10, padding: 9,
-                      background: r.active ? `${r.color}22` : '#0C1224',
-                      border: `1px solid ${r.active ? r.color : '#232C42'}`,
-                    }}>
-                      <div style={{ fontSize: 11, fontWeight: 800, color: r.active ? r.color : '#5A657E' }}>● {r.range}</div>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: r.active ? r.color : '#454F66', marginTop: 2 }}>{r.label}</div>
-                    </div>
+                    <div key={r.label} style={{ flex: 1, background: r.color, opacity: r.active ? 1 : 0.26 }} />
                   ))}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
+                  <span style={{ fontSize: 10, color: '#8B96AD', fontWeight: 600 }}>0</span>
+                  {scoreRanges.filter(r => r.active).map(r => (
+                    <span key={r.label} style={{
+                      fontSize: 11, fontWeight: 800, borderRadius: 999, padding: '3px 10px',
+                      background: `${r.color}1f`, color: r.color, border: `1px solid ${r.color}59`,
+                    }}>{r.range} · {r.label}</span>
+                  ))}
+                  <span style={{ fontSize: 10, color: '#8B96AD', fontWeight: 600 }}>100</span>
                 </div>
               </div>
 
@@ -504,65 +528,67 @@ export default function DRResultCard({ result, domain, mode = 'dr3' }: DRResultC
           )}
 
           {hasDr4 && (
-            <>
-              <div style={{ display: 'flex', gap: 20 }}>
-                {/* DR3 */}
-                <div style={{ flex: '1 1 50%', background: '#101830', border: '1px solid #2A3348', borderRadius: 16, padding: 20 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <div>
-                      <div style={{ fontWeight: 800, fontSize: 15, color: '#fff', letterSpacing: 0.5 }}>DR3 · CLASSIC</div>
-                      <div style={{ fontSize: 11, color: '#8B96AD', marginTop: 2 }}>Ahrefs Domain Rating</div>
+            <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
+              {/* Left: both gauges with the change between them */}
+              <div style={{ flex: '1 1 58%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                {[
+                  { label: 'DR3', sub: 'CLASSIC', val: result.dr, c: color, scale: 'dr3' as const, isNew: false },
+                  { label: 'DR4', sub: 'NEW MODEL', val: result.dr4 as number, c: dr4Color, scale: 'dr4' as const, isNew: true },
+                ].map((m, i) => (
+                  <div key={m.label} style={{ display: 'contents' }}>
+                    {i === 1 && (
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '0 6px' }}>
+                        <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: 1.5, color: '#8B96AD', marginBottom: 6 }}>CHANGE</div>
+                        <div style={{
+                          fontSize: 18, fontWeight: 900, borderRadius: 12, padding: '8px 12px',
+                          background: dr4Delta > 0 ? '#0E2418' : dr4Delta < 0 ? '#2A1115' : '#141B2E',
+                          border: `1px solid ${dr4Delta > 0 ? '#1E5A38' : dr4Delta < 0 ? '#5A1E26' : '#232C42'}`,
+                          color: dr4Delta > 0 ? '#22C55E' : dr4Delta < 0 ? '#EF4444' : '#8B96AD',
+                        }}>{dr4Delta > 0 ? '+' : ''}{dr4Delta}</div>
+                      </div>
+                    )}
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                        <span style={{ fontSize: 13, fontWeight: 900, color: m.c }}>{m.label}</span>
+                        <span style={{
+                          fontSize: 9, fontWeight: 700, letterSpacing: 0.5, borderRadius: 6, padding: '2px 6px',
+                          background: m.isNew ? '#2A1A08' : '#141B2E',
+                          border: `1px solid ${m.isNew ? '#6B4411' : '#232C42'}`,
+                          color: m.isNew ? '#FFA94D' : '#8B96AD',
+                        }}>{m.sub}</span>
+                      </div>
+                      <DRSpeedometer score={m.val} size={172} animated={false} scale={m.scale} />
                     </div>
-                    <div style={{ background: '#0E2418', border: '1px solid #1E5A38', color: '#22C55E', fontSize: 10, fontWeight: 600, borderRadius: 999, padding: '4px 10px' }}>● Live</div>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'center', marginTop: 4 }}>
-                    <DRSpeedometer score={result.dr} size={225} animated={false} />
-                  </div>
-                </div>
-                {/* DR4 */}
-                <div style={{ flex: '1 1 50%', background: '#101830', border: '1px solid #4A3010', borderRadius: 16, padding: 20 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <div>
-                      <div style={{ fontWeight: 800, fontSize: 15, color: '#FFA94D', letterSpacing: 0.5 }}>DR4 · NEW MODEL</div>
-                      <div style={{ fontSize: 11, color: '#8B96AD', marginTop: 2 }}>Ahrefs&apos; updated Domain Rating</div>
+                ))}
+              </div>
+
+              {/* Right: the details */}
+              <div style={{ flex: '1 1 42%', display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ fontSize: 16, fontWeight: 800, color: '#fff' }}>🌐 {domain}</div>
+
+                <div style={{ display: 'flex', gap: 10 }}>
+                  {[
+                    { k: 'DR3', v: result.dr, c: color, band: rating },
+                    { k: 'DR4', v: result.dr4 as number, c: dr4Color, band: dr4Rating },
+                  ].map(x => (
+                    <div key={x.k} style={{ flex: 1, borderRadius: 12, padding: '10px 12px', background: `${x.c}14`, border: `1px solid ${x.c}3d` }}>
+                      <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1, color: '#8B96AD' }}>{x.k}</div>
+                      <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                        <span style={{ fontSize: 24, fontWeight: 900, color: x.c }}>{x.v}</span>
+                        <span style={{ fontSize: 11, fontWeight: 700, color: x.c }}>{x.band}</span>
+                      </div>
                     </div>
-                    <div style={{ background: '#2A1A08', border: '1px solid #6B4411', color: '#FFA94D', fontSize: 10, fontWeight: 800, borderRadius: 999, padding: '4px 10px' }}>NEW</div>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'center', marginTop: 4 }}>
-                    <DRSpeedometer score={result.dr4 as number} size={225} animated={false} scale="dr4" />
-                  </div>
+                  ))}
+                </div>
+
+                <div style={{ fontSize: 12, color: '#8B96AD', lineHeight: 1.6 }}>{drMessage}</div>
+
+                <div style={{ background: '#1A1208', border: '1px solid #4A3010', borderRadius: 10, padding: '8px 12px', textAlign: 'center', fontSize: 12 }}>
+                  <span style={{ fontWeight: 800, color: '#fff' }}>Checked on <span style={{ color: '#FF8A1E' }}>drchecker.io</span></span>
                 </div>
               </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, marginTop: 16, background: '#101830', border: '1px solid #2A3348', borderRadius: 14, padding: '12px 16px' }}>
-                <span style={{ fontSize: 12, color: '#8B96AD', fontWeight: 600 }}>DR3</span>
-                <span style={{ fontSize: 22, fontWeight: 900, color }}>{result.dr}</span>
-                <span style={{ fontSize: 14, color: '#5A657E' }}>&rarr;</span>
-                <span style={{ fontSize: 12, color: '#8B96AD', fontWeight: 600 }}>DR4</span>
-                <span style={{ fontSize: 22, fontWeight: 900, color: dr4Color }}>{result.dr4}</span>
-                <span style={{ fontSize: 12, fontWeight: 800, color: dr4Color, border: `1px solid ${dr4Color}55`, background: `${dr4Color}1f`, borderRadius: 999, padding: '3px 9px' }}>{dr4Rating}</span>
-                <span style={{
-                  fontSize: 13, fontWeight: 900, borderRadius: 10, padding: '4px 10px',
-                  background: dr4Delta > 0 ? '#0E2418' : dr4Delta < 0 ? '#2A1115' : '#141B2E',
-                  border: `1px solid ${dr4Delta > 0 ? '#1E5A38' : dr4Delta < 0 ? '#5A1E26' : '#232C42'}`,
-                  color: dr4Delta > 0 ? '#22C55E' : dr4Delta < 0 ? '#EF4444' : '#8B96AD',
-                }}>{dr4Delta > 0 ? '+' : ''}{dr4Delta}</span>
-              </div>
-
-              <div style={{ background: '#1A1208', border: '1px solid #4A3010', borderRadius: 12, padding: '10px 14px', textAlign: 'center', fontSize: 12, marginTop: 14 }}>
-                <span style={{ fontWeight: 800, color: '#fff' }}>Checked on <span style={{ color: '#FF8A1E' }}>drchecker.io</span></span>
-                <span style={{ color: '#8B96AD' }}> — Free Bulk Ahrefs DR Checker</span>
-              </div>
-
-              <div style={{ background: '#080D1A', border: '1px solid #232C42', borderRadius: 14, padding: 16, marginTop: 14 }}>
-                <div style={{ fontSize: 11, color: '#8B96AD', fontWeight: 600, marginBottom: 6 }}>Result for</div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: '#fff', marginBottom: 6 }}>🌐 {domain}</div>
-                <div style={{ fontSize: 11.5, color: '#8B96AD', lineHeight: 1.6 }}>
-                  {domain} has a <span style={{ color, fontWeight: 800 }}>DR of {result.dr}</span> on the classic model
-                  and <span style={{ color: dr4Color, fontWeight: 800 }}>DR {result.dr4} ({dr4Rating})</span> on DR4. {drMessage}
-                </div>
-              </div>
-            </>
+            </div>
           )}
 
         </div>
